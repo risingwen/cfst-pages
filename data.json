@@ -1,6 +1,6 @@
 {
-    "updated_at_iso":  "2026-12-17T19:04:28+08:00",
-    "updated_at_display":  "2026-12-17 19:04:28",
+    "updated_at_iso":  "2026-12-17T19:13:47+08:00",
+    "updated_at_display":  "2026-12-17 19:13:47",
     "interval_minutes":  10,
     "port":  443,
     "remark_prefix":  "CF",
@@ -11,113 +11,113 @@
     "latest":  [
                    {
                        "rank":  1,
-                       "ip":  "162.159.58.30",
+                       "ip":  "162.159.60.82",
                        "port":  443,
-                       "speed":  67.81,
-                       "latency":  64.52,
+                       "speed":  53.16,
+                       "latency":  64.49,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "162.159.58.30:443#CF-SIN新加坡-67.81MB/s-65ms"
+                       "edgetunnel_line":  "162.159.60.82:443#CF-SIN新加坡-53.16MB/s-64ms"
                    },
                    {
                        "rank":  2,
-                       "ip":  "172.64.33.41",
+                       "ip":  "104.18.34.199",
                        "port":  443,
-                       "speed":  63.04,
-                       "latency":  64.07,
+                       "speed":  47.9,
+                       "latency":  63.29,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "172.64.33.41:443#CF-SIN新加坡-63.04MB/s-64ms"
+                       "edgetunnel_line":  "104.18.34.199:443#CF-SIN新加坡-47.90MB/s-63ms"
                    },
                    {
                        "rank":  3,
-                       "ip":  "162.159.14.14",
+                       "ip":  "162.159.43.152",
                        "port":  443,
-                       "speed":  62.93,
-                       "latency":  64.83,
+                       "speed":  45.16,
+                       "latency":  64.35,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "162.159.14.14:443#CF-SIN新加坡-62.93MB/s-65ms"
+                       "edgetunnel_line":  "162.159.43.152:443#CF-SIN新加坡-45.16MB/s-64ms"
                    },
                    {
                        "rank":  4,
-                       "ip":  "162.159.45.28",
+                       "ip":  "162.159.48.254",
                        "port":  443,
-                       "speed":  45.94,
-                       "latency":  63.97,
+                       "speed":  38.82,
+                       "latency":  64.36,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "162.159.45.28:443#CF-SIN新加坡-45.94MB/s-64ms"
+                       "edgetunnel_line":  "162.159.48.254:443#CF-SIN新加坡-38.82MB/s-64ms"
                    },
                    {
                        "rank":  5,
-                       "ip":  "172.64.158.144",
+                       "ip":  "172.64.158.199",
                        "port":  443,
-                       "speed":  33.69,
-                       "latency":  64.57,
+                       "speed":  33.52,
+                       "latency":  62.63,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "172.64.158.144:443#CF-SIN新加坡-33.69MB/s-65ms"
+                       "edgetunnel_line":  "172.64.158.199:443#CF-SIN新加坡-33.52MB/s-63ms"
                    },
                    {
                        "rank":  6,
-                       "ip":  "104.18.33.225",
+                       "ip":  "162.159.5.101",
                        "port":  443,
-                       "speed":  28.42,
-                       "latency":  64.2,
+                       "speed":  25.59,
+                       "latency":  64.67,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "104.18.33.225:443#CF-SIN新加坡-28.42MB/s-64ms"
+                       "edgetunnel_line":  "162.159.5.101:443#CF-SIN新加坡-25.59MB/s-65ms"
                    },
                    {
                        "rank":  7,
-                       "ip":  "162.159.42.98",
+                       "ip":  "104.18.42.96",
                        "port":  443,
-                       "speed":  27.2,
-                       "latency":  64.6,
+                       "speed":  17.75,
+                       "latency":  64.48,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "162.159.42.98:443#CF-SIN新加坡-27.20MB/s-65ms"
+                       "edgetunnel_line":  "104.18.42.96:443#CF-SIN新加坡-17.75MB/s-64ms"
                    },
                    {
                        "rank":  8,
-                       "ip":  "198.41.211.75",
+                       "ip":  "172.64.151.7",
                        "port":  443,
-                       "speed":  24.46,
-                       "latency":  64.4,
+                       "speed":  13.9,
+                       "latency":  63.99,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "198.41.211.75:443#CF-SIN新加坡-24.46MB/s-64ms"
+                       "edgetunnel_line":  "172.64.151.7:443#CF-SIN新加坡-13.90MB/s-64ms"
                    },
                    {
                        "rank":  9,
-                       "ip":  "104.18.38.69",
+                       "ip":  "108.162.194.179",
                        "port":  443,
-                       "speed":  9.22,
-                       "latency":  64.39,
+                       "speed":  12.61,
+                       "latency":  64.48,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "104.18.38.69:443#CF-SIN新加坡-9.22MB/s-64ms"
+                       "edgetunnel_line":  "108.162.194.179:443#CF-SIN新加坡-12.61MB/s-64ms"
                    },
                    {
                        "rank":  10,
-                       "ip":  "162.159.24.193",
+                       "ip":  "162.159.41.163",
                        "port":  443,
-                       "speed":  6.92,
-                       "latency":  64.16,
+                       "speed":  6.81,
+                       "latency":  64.56,
                        "loss":  0,
                        "colo":  "SIN",
                        "region":  "新加坡",
-                       "edgetunnel_line":  "162.159.24.193:443#CF-SIN新加坡-6.92MB/s-64ms"
+                       "edgetunnel_line":  "162.159.41.163:443#CF-SIN新加坡-6.81MB/s-65ms"
                    }
                ],
     "history":  [
@@ -127,6 +127,15 @@
                         "best_speed":  67.81,
                         "best_latency":  63.97,
                         "top_ip":  "162.159.58.30",
+                        "top_colo":  "SIN",
+                        "count":  10
+                    },
+                    {
+                        "time_iso":  "2026-12-17T19:13:47+08:00",
+                        "time_display":  "2026-12-17 19:13:47",
+                        "best_speed":  53.16,
+                        "best_latency":  62.63,
+                        "top_ip":  "162.159.60.82",
                         "top_colo":  "SIN",
                         "count":  10
                     }
