@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CFST × EdgeTunnel 实时优选 IP 看板</title>
+  <title>CFST × EdgeTunnel 双栈多国优选 IP 看板</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -14,10 +14,8 @@
       --text: #e2e8f0;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
       --green: #22c55e;
       --amber: #f59e0b;
-      --red: #ef4444;
       --purple: #a78bfa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,24 +27,23 @@
       line-height: 1.5;
       padding: 24px 16px 48px;
     }
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
 
-    /* Header */
     .header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .title-group h1 {
-      font-size: 1.5rem;
+      font-size: 1.48rem;
       font-weight: 700;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
-      letter-spacing: -0.01em;
     }
     .badge-live {
       display: inline-flex;
@@ -76,10 +73,8 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.35; }
     }
-    .subtitle { color: var(--text-muted); font-size: 0.875rem; margin-top: 4px; }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .subtitle { color: var(--text-muted); font-size: 0.86rem; margin-top: 4px; }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -102,12 +97,11 @@
       color: var(--accent);
     }
     .btn-primary:hover { background: var(--accent); color: #0b1120; }
-    .btn-sm { padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; }
+    .btn-sm { padding: 4px 9px; font-size: 0.75rem; border-radius: 6px; }
 
-    /* Stats Grid */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -115,16 +109,15 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 18px;
+      padding: 15px 18px;
     }
-    .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
-    .stat-value { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+    .stat-label { font-size: 0.77rem; color: var(--text-muted); margin-bottom: 5px; }
+    .stat-value { font-size: 1.48rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 0.77rem; color: var(--text-muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .text-accent { color: var(--accent); }
     .text-green { color: var(--green); }
     .text-purple { color: var(--purple); }
 
-    /* Cards */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -142,11 +135,10 @@
     }
     .card-title { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
-    /* EdgeTunnel Integration Panel */
     .api-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 10px;
       margin-bottom: 14px;
     }
     .api-item {
@@ -159,17 +151,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       margin-bottom: 6px;
     }
-    .api-tag {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-    .api-desc { font-size: 0.73rem; color: var(--text-muted); }
+    .api-tag { font-size: 0.75rem; font-weight: 600; color: var(--accent); }
+    .api-desc { font-size: 0.72rem; color: var(--text-muted); }
     .url-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       color: #cbd5e1;
       word-break: break-all;
       user-select: all;
@@ -178,24 +167,22 @@
       border-radius: 5px;
     }
 
-    /* Port Pills */
-    .port-bar {
+    .filter-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(35, 50, 82, 0.7);
+      padding: 8px 0;
+      border-top: 1px solid rgba(35, 50, 82, 0.65);
     }
-    .port-label { font-size: 0.78rem; color: var(--text-muted); margin-right: 4px; }
+    .port-label { font-size: 0.77rem; color: var(--text-muted); margin-right: 4px; }
     .port-pill {
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-muted);
       padding: 3px 9px;
       border-radius: 6px;
-      font-size: 0.76rem;
-      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.75rem;
       cursor: pointer;
       transition: all 0.12s;
     }
@@ -207,35 +194,39 @@
       font-weight: 600;
     }
 
-    /* Table */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    th {
+    .table-wrap { overflow-x: auto; max-height: 680px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      z-index: 2;
       text-align: left;
-      padding: 10px 12px;
+      padding: 10px 10px;
       color: var(--text-muted);
       font-weight: 500;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
     td {
-      padding: 11px 12px;
-      border-bottom: 1px solid rgba(35, 50, 82, 0.55);
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(35, 50, 82, 0.5);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
     .rank-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
+      min-width: 26px;
+      height: 22px;
+      padding: 0 5px;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       background: rgba(148, 163, 184, 0.12);
       color: var(--text-muted);
     }
@@ -243,18 +234,38 @@
     .rank-2 { background: rgba(226, 232, 240, 0.18); color: #e2e8f0; }
     .rank-3 { background: rgba(251, 146, 60, 0.18); color: #fb923c; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .stack-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .stack-v4 { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .stack-v6 { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
     .colo-tag {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       background: rgba(167, 139, 250, 0.13);
       color: #c4b5fd;
       border: 1px solid rgba(167, 139, 250, 0.28);
     }
-    .speed-cell { min-width: 150px; }
+    .tier-http-tag {
+      display: inline-block;
+      font-size: 0.73rem;
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .speed-cell { min-width: 138px; }
     .speed-bar-bg {
       width: 100%;
       height: 5px;
@@ -269,22 +280,11 @@
       border-radius: 999px;
     }
 
-    /* Chart */
-    .chart-box {
-      width: 100%;
-      height: 220px;
-      position: relative;
-    }
-    .chart-legend {
-      display: flex;
-      gap: 16px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
+    .chart-box { width: 100%; height: 220px; position: relative; }
+    .chart-legend { display: flex; gap: 16px; font-size: 0.78rem; color: var(--text-muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-swatch { width: 10px; height: 10px; border-radius: 2px; }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -311,19 +311,19 @@
     <header class="header">
       <div class="title-group">
         <h1>
-          CFST × EdgeTunnel 优选 IP 看板
+          CFST × EdgeTunnel 双栈多国优选看板
           <span id="liveBadge" class="badge-live"><span class="dot"></span><span id="liveText">加载中</span></span>
         </h1>
-        <p class="subtitle">本机每 10 分钟自动运行 CloudflareSpeedTest 测速并同步至 GitHub Pages</p>
+        <p class="subtitle">本机每 10 分钟直连执行 IPv4 + IPv6 多国家分层优选并同步至 GitHub Pages</p>
       </div>
-      <div class="header-actions">
+      <div>
         <button class="btn" onclick="loadData(true)">立即刷新数据</button>
       </div>
     </header>
 
     <section class="stats-grid">
       <div class="stat-card">
-        <div class="stat-label">最快下载速度</div>
+        <div class="stat-label">最快实测下载速度</div>
         <div id="statBestSpeed" class="stat-value text-green">-- MB/s</div>
         <div id="statBestIp" class="stat-sub mono">--</div>
       </div>
@@ -333,63 +333,62 @@
         <div id="statBestColo" class="stat-sub">地区: --</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">优选节点与覆盖地区</div>
+        <div class="stat-label">双栈节点总数 / 地区</div>
         <div id="statCount" class="stat-value text-purple">--</div>
-        <div id="statParams" class="stat-sub">覆盖地区: --</div>
+        <div id="statStackBreakdown" class="stat-sub">IPv4: -- · IPv6: -- · 实测: --</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">最近测速时间</div>
+        <div class="stat-label">最近更新时间</div>
         <div id="statUpdatedAt" class="stat-value" style="font-size:1.15rem;line-height:1.4">--</div>
-        <div id="statCountdown" class="stat-sub">页面每 60 秒自动检查更新</div>
+        <div id="statParams" class="stat-sub">每 10 分钟自动测速更新</div>
       </div>
     </section>
 
     <section class="card">
       <div class="card-header">
-        <div class="card-title">EdgeTunnel 一键订阅与批量复制</div>
+        <div class="card-title">EdgeTunnel 分类订阅直链 (`ADDAPI` / `ADDCSV`) 与一键复制</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-primary btn-sm" onclick="copyAllEdgeTunnel()">复制全部 ADD 节点行</button>
-          <button class="btn btn-sm" onclick="copyAllPureIps()">仅复制纯 IP 列表</button>
+          <button class="btn btn-primary btn-sm" onclick="copyAllEdgeTunnel()">复制当前筛选 ADD 节点行</button>
+          <button class="btn btn-sm" onclick="copyAllPureIps()">复制当前筛选纯 IP</button>
         </div>
       </div>
 
       <div class="api-grid">
         <div class="api-item">
           <div class="api-item-top">
-            <div>
-              <span class="api-tag">ADDAPI 推荐直链 (GitHub Pages)</span>
-              <span class="api-desc"> · 填入 EdgeTunnel 环境变量 ADDAPI</span>
-            </div>
-            <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'addressesapi.txt', '已复制 ADDAPI (Pages) 链接')">复制</button>
+            <div><span class="api-tag">全量双栈 ADDAPI (130+ 节点)</span></div>
+            <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'addressesapi.txt', '已复制全量双栈 ADDAPI 链接')">复制</button>
           </div>
-          <div id="urlAddApiPages" class="url-box">--</div>
+          <div id="urlAll" class="url-box">--</div>
         </div>
 
         <div class="api-item">
           <div class="api-item-top">
-            <div>
-              <span class="api-tag">ADDAPI 备用直链 (GitHub Raw)</span>
-              <span class="api-desc"> · Raw 源地址</span>
-            </div>
-            <button class="btn btn-sm" onclick="copyText(rawBaseUrl + 'addressesapi.txt', '已复制 ADDAPI (Raw) 链接')">复制</button>
+            <div><span class="api-tag">仅实测高速 ADDAPI (~45 节点)</span></div>
+            <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'addressesapi_fast.txt', '已复制实测高速 ADDAPI 链接')">复制</button>
           </div>
-          <div id="urlAddApiRaw" class="url-box">--</div>
+          <div id="urlFast" class="url-box">--</div>
         </div>
 
         <div class="api-item">
           <div class="api-item-top">
-            <div>
-              <span class="api-tag">ADDCSV 测速表直链</span>
-              <span class="api-desc"> · 填入环境变量 ADDCSV 或 2.0 后台</span>
-            </div>
-            <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'result.csv', '已复制 ADDCSV 链接')">复制</button>
+            <div><span class="api-tag">纯 IPv4 ADDAPI</span></div>
+            <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'addressesapi_v4.txt', '已复制纯 IPv4 ADDAPI 链接')">复制</button>
           </div>
-          <div id="urlAddCsv" class="url-box">--</div>
+          <div id="urlV4" class="url-box">--</div>
+        </div>
+
+        <div class="api-item">
+          <div class="api-item-top">
+            <div><span class="api-tag">纯 IPv6 ADDAPI</span></div>
+            <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'addressesapi_v6.txt', '已复制纯 IPv6 ADDAPI 链接')">复制</button>
+          </div>
+          <div id="urlV6" class="url-box">--</div>
         </div>
       </div>
 
-      <div class="port-bar">
-        <span class="port-label">网页复制端口切换 (TLS):</span>
+      <div class="filter-bar">
+        <span class="port-label">复制端口切换 (TLS):</span>
         <button class="port-pill active" data-port="443" onclick="selectPort(443)">443</button>
         <button class="port-pill" data-port="2053" onclick="selectPort(2053)">2053</button>
         <button class="port-pill" data-port="2083" onclick="selectPort(2083)">2083</button>
@@ -406,21 +405,22 @@
 
     <section class="card">
       <div class="card-header">
-        <div class="card-title">多国家/地区优选 IP 列表</div>
+        <div class="card-title">多国家/地区优选节点明细 <span id="showingCounter" style="font-size:0.8rem;font-weight:400;color:var(--text-muted)"></span></div>
         <span id="degradedNotice" style="font-size:0.78rem;color:var(--amber);display:none"></span>
       </div>
-      <div id="regionFilterBar" class="port-bar" style="border-top:none;padding-top:0;padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid rgba(35,50,82,0.7)"></div>
+      <div id="modeFilterBar" class="filter-bar" style="border-top:none;padding-top:0"></div>
+      <div id="regionFilterBar" class="filter-bar" style="margin-bottom:8px;border-bottom:1px solid rgba(35,50,82,0.65)"></div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>排名</th>
-              <th>IP 地址</th>
-              <th>数据中心</th>
-              <th>下载速度</th>
-              <th>平均延迟</th>
-              <th>丢包率</th>
-              <th>EdgeTunnel 节点预览</th>
+              <th>序号</th>
+              <th>协议 / IP 地址</th>
+              <th>国家与机房</th>
+              <th>测速 / 状态</th>
+              <th>延迟</th>
+              <th>丢包</th>
+              <th>EdgeTunnel 节点行预览</th>
               <th>操作</th>
             </tr>
           </thead>
@@ -450,8 +450,8 @@
   <script>
     let currentData = null;
     let selectedPort = 443;
+    let selectedMode = 'ALL'; // ALL | SPEED | V4 | V6
     let selectedColo = 'ALL';
-    let rawBaseUrl = '';
 
     function getBaseUrl() {
       const url = window.location.href.split('?')[0].split('#')[0];
@@ -481,41 +481,88 @@
       }
     }
 
+    function isIpv6Item(item) {
+      return item.stack === 'v6' || String(item.ip || '').includes(':');
+    }
+
     function buildEdgeLine(item, port) {
       const p = port || selectedPort || item.port || 443;
-      const prefix = (currentData && currentData.remark_prefix) ? currentData.remark_prefix : 'CF';
+      const basePrefix = (currentData && currentData.remark_prefix) ? currentData.remark_prefix : 'CF';
+      const isV6 = isIpv6Item(item);
+      const prefix = isV6 ? `${basePrefix}v6` : basePrefix;
       const regionPart = item.colo && item.colo !== 'N/A'
         ? (item.region && item.region !== item.colo ? `${item.region}${item.colo}` : item.colo)
         : '优选';
       const speedNum = Number(item.speed || 0);
-      const speedPart = speedNum > 0 ? `-${speedNum.toFixed(2)}MB/s` : '';
-      const latPart = item.latency ? `-${Math.round(Number(item.latency))}ms` : '';
-      const host = item.ip.includes(':') ? `[${item.ip}]` : item.ip;
-      return `${host}:${p}#${prefix}-${regionPart}${speedPart}${latPart}`;
+      const latRounded = `${Math.round(Number(item.latency || 0))}ms`;
+      const metricPart = (item.tier === 'speed' || speedNum > 0) && speedNum > 0
+        ? `-${speedNum.toFixed(2)}MB/s-${latRounded}`
+        : `-优选${latRounded}`;
+      const host = isV6 ? `[${item.ip}]` : item.ip;
+      return `${host}:${p}#${prefix}-${regionPart}${metricPart}`;
+    }
+
+    function filterByMode(list, mode) {
+      if (!list) return [];
+      if (mode === 'SPEED') return list.filter(x => x.tier === 'speed' || Number(x.speed || 0) > 0);
+      if (mode === 'V4') return list.filter(x => !isIpv6Item(x));
+      if (mode === 'V6') return list.filter(x => isIpv6Item(x));
+      return list;
     }
 
     function getFilteredList() {
       if (!currentData || !currentData.latest) return [];
-      if (!selectedColo || selectedColo === 'ALL') return currentData.latest;
-      return currentData.latest.filter(x => (x.colo || 'N/A') === selectedColo);
+      const afterMode = filterByMode(currentData.latest, selectedMode);
+      if (!selectedColo || selectedColo === 'ALL') return afterMode;
+      return afterMode.filter(x => (x.colo || 'N/A') === selectedColo);
+    }
+
+    function selectMode(mode) {
+      selectedMode = mode;
+      refreshFiltersAndTable();
     }
 
     function selectColo(colo) {
       selectedColo = colo;
-      renderRegionFilters(currentData ? currentData.latest || [] : []);
-      renderTable(getFilteredList());
+      refreshFiltersAndTable();
     }
 
-    function renderRegionFilters(allList) {
+    function refreshFiltersAndTable() {
+      const all = currentData ? (currentData.latest || []) : [];
+      renderModeFilters(all);
+      renderRegionFilters(filterByMode(all, selectedMode));
+      const filtered = getFilteredList();
+      document.getElementById('showingCounter').textContent = `(当前显示 ${filtered.length} / 共 ${all.length} 个)`;
+      renderTable(filtered);
+    }
+
+    function renderModeFilters(allList) {
+      const bar = document.getElementById('modeFilterBar');
+      if (!bar) return;
+      const speedCnt = filterByMode(allList, 'SPEED').length;
+      const v4Cnt = filterByMode(allList, 'V4').length;
+      const v6Cnt = filterByMode(allList, 'V6').length;
+      const modes = [
+        { key: 'ALL', label: `全部节点 (${allList.length})` },
+        { key: 'SPEED', label: `仅实测下载速度 (${speedCnt})` },
+        { key: 'V4', label: `仅 IPv4 (${v4Cnt})` },
+        { key: 'V6', label: `仅 IPv6 (${v6Cnt})` }
+      ];
+      bar.innerHTML = `<span class="port-label">类型筛选:</span>` + modes.map(m =>
+        `<button class="port-pill ${selectedMode === m.key ? 'active' : ''}" onclick="selectMode('${m.key}')">${m.label}</button>`
+      ).join('');
+    }
+
+    function renderRegionFilters(modeList) {
       const bar = document.getElementById('regionFilterBar');
       if (!bar) return;
-      if (!allList || !allList.length) {
+      if (!modeList || !modeList.length) {
         bar.innerHTML = '';
         return;
       }
       const counts = {};
       const names = {};
-      allList.forEach(item => {
+      modeList.forEach(item => {
         const c = item.colo || 'N/A';
         counts[c] = (counts[c] || 0) + 1;
         if (item.region) names[c] = item.region;
@@ -524,8 +571,8 @@
       if (selectedColo !== 'ALL' && !counts[selectedColo]) {
         selectedColo = 'ALL';
       }
-      let html = `<span class="port-label">地区筛选:</span>`;
-      html += `<button class="port-pill ${selectedColo === 'ALL' ? 'active' : ''}" onclick="selectColo('ALL')">全部地区 (${allList.length})</button>`;
+      let html = `<span class="port-label">国家/地区:</span>`;
+      html += `<button class="port-pill ${selectedColo === 'ALL' ? 'active' : ''}" onclick="selectColo('ALL')">全部地区 (${modeList.length})</button>`;
       colos.forEach(c => {
         const label = names[c] ? `${names[c]} ${c}` : c;
         const activeCls = selectedColo === c ? 'active' : '';
@@ -544,22 +591,16 @@
 
     function copyAllEdgeTunnel() {
       const list = getFilteredList();
-      if (!list.length) {
-        return showToast('暂无可复制的节点');
-      }
+      if (!list.length) return showToast('暂无可复制的节点');
       const lines = list.map(item => buildEdgeLine(item, selectedPort)).join('\n');
-      const scope = selectedColo === 'ALL' ? '全部地区' : selectedColo;
-      copyText(lines, `已复制 ${list.length} 条 [${scope}] EdgeTunnel 节点 (端口 ${selectedPort})`);
+      copyText(lines, `已复制 ${list.length} 条 EdgeTunnel 节点 (端口 ${selectedPort})`);
     }
 
     function copyAllPureIps() {
       const list = getFilteredList();
-      if (!list.length) {
-        return showToast('暂无可复制的 IP');
-      }
+      if (!list.length) return showToast('暂无可复制的 IP');
       const lines = list.map(item => item.ip).join('\n');
-      const scope = selectedColo === 'ALL' ? '全部地区' : selectedColo;
-      copyText(lines, `已复制 ${list.length} 个 [${scope}] 纯 IP`);
+      copyText(lines, `已复制 ${list.length} 个纯 IP`);
     }
 
     function formatRelativeMinutes(isoStr) {
@@ -575,34 +616,40 @@
     function renderTable(list) {
       const tbody = document.getElementById('ipTableBody');
       if (!list || !list.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">本轮未测出可用 IP，等待下一轮测速</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">当前筛选条件下无节点</td></tr>';
         return;
       }
       const maxSpeed = Math.max(...list.map(x => Number(x.speed || 0)), 1);
       tbody.innerHTML = list.map((item, idx) => {
         const rank = idx + 1;
         const rankCls = rank <= 3 ? `rank-${rank}` : '';
+        const isV6 = isIpv6Item(item);
+        const stackHtml = isV6
+          ? `<span class="stack-badge stack-v6">IPv6</span>`
+          : `<span class="stack-badge stack-v4">IPv4</span>`;
         const speed = Number(item.speed || 0);
         const pct = Math.max(4, Math.min(100, Math.round((speed / maxSpeed) * 100)));
         const coloLabel = item.colo && item.colo !== 'N/A'
-          ? (item.region && item.region !== item.colo ? `${item.colo} · ${item.region}` : item.colo)
+          ? (item.region && item.region !== item.colo ? `${item.region} · ${item.colo}` : item.colo)
           : '未知';
         const lossPct = (Number(item.loss || 0) * 100).toFixed(0) + '%';
         const edgeLine = buildEdgeLine(item, selectedPort);
+        const speedCellHtml = speed > 0
+          ? `<div style="font-weight:600;color:var(--green)">${speed.toFixed(2)} MB/s</div>
+             <div class="speed-bar-bg"><div class="speed-bar-fill" style="width:${pct}%"></div></div>`
+          : `<span class="tier-http-tag">HTTP 握手优选</span>`;
+
         return `
           <tr>
             <td><span class="rank-badge ${rankCls}">${rank}</span></td>
-            <td class="mono" style="font-weight:600">${escapeHtml(item.ip)}</td>
+            <td class="mono">${stackHtml}<span style="font-weight:600">${escapeHtml(item.ip)}</span></td>
             <td><span class="colo-tag">${escapeHtml(coloLabel)}</span></td>
-            <td class="speed-cell">
-              <div style="font-weight:600;color:${speed > 0 ? 'var(--green)' : 'var(--text-muted)'}">${speed.toFixed(2)} MB/s</div>
-              <div class="speed-bar-bg"><div class="speed-bar-fill" style="width:${speed > 0 ? pct : 0}%"></div></div>
-            </td>
+            <td class="speed-cell">${speedCellHtml}</td>
             <td>${Number(item.latency || 0).toFixed(1)} ms</td>
             <td style="color:${Number(item.loss || 0) > 0 ? 'var(--amber)' : 'var(--text-muted)'}">${lossPct}</td>
-            <td class="mono" style="font-size:0.77rem;color:#cbd5e1">${escapeHtml(edgeLine)}</td>
+            <td class="mono" style="font-size:0.75rem;color:#cbd5e1">${escapeHtml(edgeLine)}</td>
             <td>
-              <button class="btn btn-sm" onclick="copyText('${escapeJs(item.ip)}', '已复制 IP: ${escapeJs(item.ip)}')">IP</button>
+              <button class="btn btn-sm" onclick="copyText('${escapeJs(item.ip)}', '已复制 IP')">IP</button>
               <button class="btn btn-primary btn-sm" onclick="copyText('${escapeJs(edgeLine)}', '已复制节点行')">节点</button>
             </td>
           </tr>
@@ -657,7 +704,7 @@
       const dotsHtml = history.map((d, i) => {
         const sx = xAt(i).toFixed(1);
         const sy = ySpeed(Number(d.best_speed || 0)).toFixed(1);
-        const tip = `${d.time_display} | 最快: ${Number(d.best_speed || 0).toFixed(2)} MB/s | 延迟: ${Number(d.best_latency || 0).toFixed(1)} ms | ${d.top_ip || ''} (${d.top_colo || 'N/A'})`;
+        const tip = `${d.time_display} | 节点: ${d.count || '--'}个 | 最快: ${Number(d.best_speed || 0).toFixed(2)} MB/s | 最低延迟: ${Number(d.best_latency || 0).toFixed(1)} ms`;
         return `<circle cx="${sx}" cy="${sy}" r="3" fill="#22c55e"><title>${escapeHtml(tip)}</title></circle>`;
       }).join('');
 
@@ -694,34 +741,34 @@
     async function loadData(manual) {
       try {
         const base = getBaseUrl();
-        document.getElementById('urlAddApiPages').textContent = base + 'addressesapi.txt';
-        document.getElementById('urlAddCsv').textContent = base + 'result.csv';
+        document.getElementById('urlAll').textContent = base + 'addressesapi.txt';
+        document.getElementById('urlFast').textContent = base + 'addressesapi_fast.txt';
+        document.getElementById('urlV4').textContent = base + 'addressesapi_v4.txt';
+        document.getElementById('urlV6').textContent = base + 'addressesapi_v6.txt';
 
         const resp = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
         currentData = data;
 
-        const owner = data.repo_owner || 'yyyyy114514';
-        const repo = data.repo_name || 'cfst-pages';
-        const branch = data.repo_branch || 'main';
-        rawBaseUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/`;
-        document.getElementById('urlAddApiRaw').textContent = rawBaseUrl + 'addressesapi.txt';
-
         const list = data.latest || [];
         const bestSpeedItem = list.reduce((a, b) => (Number(b.speed || 0) > Number(a.speed || 0) ? b : a), list[0] || null);
         const bestLatItem = list.reduce((a, b) => (Number(b.latency || 9999) < Number(a.latency || 9999) ? b : a), list[0] || null);
+        const uniqueRegions = [...new Set(list.map(x => x.colo).filter(Boolean))];
+        const v4Count = filterByMode(list, 'V4').length;
+        const v6Count = filterByMode(list, 'V6').length;
+        const speedCount = filterByMode(list, 'SPEED').length;
 
         document.getElementById('statBestSpeed').textContent = bestSpeedItem ? `${Number(bestSpeedItem.speed).toFixed(2)} MB/s` : '-- MB/s';
         document.getElementById('statBestIp').textContent = bestSpeedItem ? `${bestSpeedItem.ip} (${bestSpeedItem.colo || 'N/A'})` : '--';
         document.getElementById('statBestLatency').textContent = bestLatItem ? `${Number(bestLatItem.latency).toFixed(1)} ms` : '-- ms';
         document.getElementById('statBestColo').textContent = bestLatItem
-          ? `地区: ${bestLatItem.colo || 'N/A'}${bestLatItem.region ? ' · ' + bestLatItem.region : ''}`
+          ? `地区: ${bestLatItem.region ? bestLatItem.region + ' ' : ''}${bestLatItem.colo || 'N/A'}`
           : '地区: --';
-        const uniqueRegions = [...new Set(list.map(x => x.colo).filter(Boolean))];
         document.getElementById('statCount').textContent = `${list.length} 个 / ${uniqueRegions.length} 地区`;
-        document.getElementById('statParams').textContent = `覆盖: ${uniqueRegions.join(' · ') || '--'} (单区上限 ${data.max_per_colo || 3})`;
+        document.getElementById('statStackBreakdown').textContent = `IPv4: ${v4Count} · IPv6: ${v6Count} · 实测下载: ${speedCount}`;
         document.getElementById('statUpdatedAt').textContent = data.updated_at_display || '--';
+        document.getElementById('statParams').textContent = `覆盖: ${uniqueRegions.join(' · ') || '--'}`;
 
         const rel = formatRelativeMinutes(data.updated_at_iso);
         const badge = document.getElementById('liveBadge');
@@ -729,19 +776,16 @@
         document.getElementById('liveText').textContent = rel.text;
 
         const degEl = document.getElementById('degradedNotice');
+        degEl.style.display = data.download_degraded ? 'inline' : 'none';
         if (data.download_degraded) {
-          degEl.style.display = 'inline';
-          degEl.textContent = '提示：本轮默认下载测速源响应为 0 MB/s，已自动按 HTTPS 握手验证 + 最低延迟排序兜底';
-        } else {
-          degEl.style.display = 'none';
+          degEl.textContent = '提示：本轮下载测速受限，已自动采用双栈 HTTP 握手低延迟节点';
         }
 
-        renderRegionFilters(list);
-        renderTable(getFilteredList());
+        refreshFiltersAndTable();
         renderChart(Array.isArray(data.history) ? data.history : (data.history ? [data.history] : []));
         if (manual) showToast('数据已刷新');
       } catch (err) {
-        document.getElementById('liveText').textContent = '等待首次数据';
+        document.getElementById('liveText').textContent = '等待数据';
         if (manual) showToast('暂未获取到 data.json: ' + err.message);
       }
     }
@@ -749,7 +793,9 @@
     loadData(false);
     setInterval(() => loadData(false), 60000);
     window.addEventListener('resize', () => {
-      if (currentData && currentData.history) renderChart(currentData.history);
+      if (currentData && currentData.history) {
+        renderChart(Array.isArray(currentData.history) ? currentData.history : [currentData.history]);
+      }
     });
   </script>
 </body>
