@@ -333,9 +333,9 @@
         <div id="statBestColo" class="stat-sub">地区: --</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">本轮优选节点数</div>
+        <div class="stat-label">优选节点与覆盖地区</div>
         <div id="statCount" class="stat-value text-purple">--</div>
-        <div id="statParams" class="stat-sub">端口: 443</div>
+        <div id="statParams" class="stat-sub">覆盖地区: --</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">最近测速时间</div>
@@ -406,9 +406,10 @@
 
     <section class="card">
       <div class="card-header">
-        <div class="card-title">最新优选 IP 列表</div>
+        <div class="card-title">多国家/地区优选 IP 列表</div>
         <span id="degradedNotice" style="font-size:0.78rem;color:var(--amber);display:none"></span>
       </div>
+      <div id="regionFilterBar" class="port-bar" style="border-top:none;padding-top:0;padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid rgba(35,50,82,0.7)"></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -449,6 +450,7 @@
   <script>
     let currentData = null;
     let selectedPort = 443;
+    let selectedColo = 'ALL';
     let rawBaseUrl = '';
 
     function getBaseUrl() {
@@ -483,7 +485,7 @@
       const p = port || selectedPort || item.port || 443;
       const prefix = (currentData && currentData.remark_prefix) ? currentData.remark_prefix : 'CF';
       const regionPart = item.colo && item.colo !== 'N/A'
-        ? (item.region && item.region !== item.colo ? `${item.colo}${item.region}` : item.colo)
+        ? (item.region && item.region !== item.colo ? `${item.region}${item.colo}` : item.colo)
         : '优选';
       const speedNum = Number(item.speed || 0);
       const speedPart = speedNum > 0 ? `-${speedNum.toFixed(2)}MB/s` : '';
@@ -492,28 +494,72 @@
       return `${host}:${p}#${prefix}-${regionPart}${speedPart}${latPart}`;
     }
 
+    function getFilteredList() {
+      if (!currentData || !currentData.latest) return [];
+      if (!selectedColo || selectedColo === 'ALL') return currentData.latest;
+      return currentData.latest.filter(x => (x.colo || 'N/A') === selectedColo);
+    }
+
+    function selectColo(colo) {
+      selectedColo = colo;
+      renderRegionFilters(currentData ? currentData.latest || [] : []);
+      renderTable(getFilteredList());
+    }
+
+    function renderRegionFilters(allList) {
+      const bar = document.getElementById('regionFilterBar');
+      if (!bar) return;
+      if (!allList || !allList.length) {
+        bar.innerHTML = '';
+        return;
+      }
+      const counts = {};
+      const names = {};
+      allList.forEach(item => {
+        const c = item.colo || 'N/A';
+        counts[c] = (counts[c] || 0) + 1;
+        if (item.region) names[c] = item.region;
+      });
+      const colos = Object.keys(counts);
+      if (selectedColo !== 'ALL' && !counts[selectedColo]) {
+        selectedColo = 'ALL';
+      }
+      let html = `<span class="port-label">地区筛选:</span>`;
+      html += `<button class="port-pill ${selectedColo === 'ALL' ? 'active' : ''}" onclick="selectColo('ALL')">全部地区 (${allList.length})</button>`;
+      colos.forEach(c => {
+        const label = names[c] ? `${names[c]} ${c}` : c;
+        const activeCls = selectedColo === c ? 'active' : '';
+        html += `<button class="port-pill ${activeCls}" onclick="selectColo('${escapeJs(c)}')">${escapeHtml(label)} (${counts[c]})</button>`;
+      });
+      bar.innerHTML = html;
+    }
+
     function selectPort(port) {
       selectedPort = port;
-      document.querySelectorAll('.port-pill').forEach(btn => {
+      document.querySelectorAll('[data-port]').forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset.port) === port);
       });
-      if (currentData) renderTable(currentData.latest || []);
+      if (currentData) renderTable(getFilteredList());
     }
 
     function copyAllEdgeTunnel() {
-      if (!currentData || !currentData.latest || !currentData.latest.length) {
+      const list = getFilteredList();
+      if (!list.length) {
         return showToast('暂无可复制的节点');
       }
-      const lines = currentData.latest.map(item => buildEdgeLine(item, selectedPort)).join('\n');
-      copyText(lines, `已复制 ${currentData.latest.length} 条 EdgeTunnel 节点 (端口 ${selectedPort})`);
+      const lines = list.map(item => buildEdgeLine(item, selectedPort)).join('\n');
+      const scope = selectedColo === 'ALL' ? '全部地区' : selectedColo;
+      copyText(lines, `已复制 ${list.length} 条 [${scope}] EdgeTunnel 节点 (端口 ${selectedPort})`);
     }
 
     function copyAllPureIps() {
-      if (!currentData || !currentData.latest || !currentData.latest.length) {
+      const list = getFilteredList();
+      if (!list.length) {
         return showToast('暂无可复制的 IP');
       }
-      const lines = currentData.latest.map(item => item.ip).join('\n');
-      copyText(lines, `已复制 ${currentData.latest.length} 个纯 IP`);
+      const lines = list.map(item => item.ip).join('\n');
+      const scope = selectedColo === 'ALL' ? '全部地区' : selectedColo;
+      copyText(lines, `已复制 ${list.length} 个 [${scope}] 纯 IP`);
     }
 
     function formatRelativeMinutes(isoStr) {
@@ -672,8 +718,9 @@
         document.getElementById('statBestColo').textContent = bestLatItem
           ? `地区: ${bestLatItem.colo || 'N/A'}${bestLatItem.region ? ' · ' + bestLatItem.region : ''}`
           : '地区: --';
-        document.getElementById('statCount').textContent = `${list.length} 个`;
-        document.getElementById('statParams').textContent = `测速端口: ${data.port || 443} · 周期: 10 分钟`;
+        const uniqueRegions = [...new Set(list.map(x => x.colo).filter(Boolean))];
+        document.getElementById('statCount').textContent = `${list.length} 个 / ${uniqueRegions.length} 地区`;
+        document.getElementById('statParams').textContent = `覆盖: ${uniqueRegions.join(' · ') || '--'} (单区上限 ${data.max_per_colo || 3})`;
         document.getElementById('statUpdatedAt').textContent = data.updated_at_display || '--';
 
         const rel = formatRelativeMinutes(data.updated_at_iso);
@@ -689,8 +736,9 @@
           degEl.style.display = 'none';
         }
 
-        renderTable(list);
-        renderChart(data.history || []);
+        renderRegionFilters(list);
+        renderTable(getFilteredList());
+        renderChart(Array.isArray(data.history) ? data.history : (data.history ? [data.history] : []));
         if (manual) showToast('数据已刷新');
       } catch (err) {
         document.getElementById('liveText').textContent = '等待首次数据';
