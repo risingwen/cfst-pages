@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFST × EdgeTunnel 实时优选 IP 看板</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #131c31;
+      --bg-card-hover: #18233d;
+      --bg-input: #0d1526;
+      --border: #233252;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top, #15223e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.01em;
+    }
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .badge-live.stale {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .subtitle { color: var(--text-muted); font-size: 0.875rem; margin-top: 4px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--bg-card-hover); border-color: var(--accent); color: #fff; }
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent); color: #0b1120; }
+    .btn-sm { padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+    .stat-value { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+    .text-accent { color: var(--accent); }
+    .text-green { color: var(--green); }
+    .text-purple { color: var(--purple); }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+    /* EdgeTunnel Integration Panel */
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .api-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .api-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .api-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .api-desc { font-size: 0.73rem; color: var(--text-muted); }
+    .url-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      word-break: break-all;
+      user-select: all;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 5px 7px;
+      border-radius: 5px;
+    }
+
+    /* Port Pills */
+    .port-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(35, 50, 82, 0.7);
+    }
+    .port-label { font-size: 0.78rem; color: var(--text-muted); margin-right: 4px; }
+    .port-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-family: ui-monospace, Consolas, monospace;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .port-pill:hover { border-color: var(--accent); color: var(--text); }
+    .port-pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.78rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(35, 50, 82, 0.55);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+    }
+    .rank-1 { background: rgba(250, 204, 21, 0.18); color: #facc15; }
+    .rank-2 { background: rgba(226, 232, 240, 0.18); color: #e2e8f0; }
+    .rank-3 { background: rgba(251, 146, 60, 0.18); color: #fb923c; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .colo-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      background: rgba(167, 139, 250, 0.13);
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+    }
+    .speed-cell { min-width: 150px; }
+    .speed-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .speed-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+    }
+
+    /* Chart */
+    .chart-box {
+      width: 100%;
+      height: 220px;
+      position: relative;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1000;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>
+          CFST × EdgeTunnel 优选 IP 看板
+          <span id="liveBadge" class="badge-live"><span class="dot"></span><span id="liveText">加载中</span></span>
+        </h1>
+        <p class="subtitle">本机每 10 分钟自动运行 CloudflareSpeedTest 测速并同步至 GitHub Pages</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="loadData(true)">立即刷新数据</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">最快下载速度</div>
+        <div id="statBestSpeed" class="stat-value text-green">-- MB/s</div>
+        <div id="statBestIp" class="stat-sub mono">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">最低平均延迟</div>
+        <div id="statBestLatency" class="stat-value text-accent">-- ms</div>
+        <div id="statBestColo" class="stat-sub">地区: --</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">本轮优选节点数</div>
+        <div id="statCount" class="stat-value text-purple">--</div>
+        <div id="statParams" class="stat-sub">端口: 443</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">最近测速时间</div>
+        <div id="statUpdatedAt" class="stat-value" style="font-size:1.15rem;line-height:1.4">--</div>
+        <div id="statCountdown" class="stat-sub">页面每 60 秒自动检查更新</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">EdgeTunnel 一键订阅与批量复制</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="copyAllEdgeTunnel()">复制全部 ADD 节点行</button>
+          <button class="btn btn-sm" onclick="copyAllPureIps()">仅复制纯 IP 列表</button>
+        </div>
+      </div>
+
+      <div class="api-grid">
+        <div class="api-item">
+          <div class="api-item-top">
+            <div>
+              <span class="api-tag">ADDAPI 推荐直链 (GitHub Pages)</span>
+              <span class="api-desc"> · 填入 EdgeTunnel 环境变量 ADDAPI</span>
+            </div>
+            <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'addressesapi.txt', '已复制 ADDAPI (Pages) 链接')">复制</button>
+          </div>
+          <div id="urlAddApiPages" class="url-box">--</div>
+        </div>
+
+        <div class="api-item">
+          <div class="api-item-top">
+            <div>
+              <span class="api-tag">ADDAPI 备用直链 (GitHub Raw)</span>
+              <span class="api-desc"> · Raw 源地址</span>
+            </div>
+            <button class="btn btn-sm" onclick="copyText(rawBaseUrl + 'addressesapi.txt', '已复制 ADDAPI (Raw) 链接')">复制</button>
+          </div>
+          <div id="urlAddApiRaw" class="url-box">--</div>
+        </div>
+
+        <div class="api-item">
+          <div class="api-item-top">
+            <div>
+              <span class="api-tag">ADDCSV 测速表直链</span>
+              <span class="api-desc"> · 填入环境变量 ADDCSV 或 2.0 后台</span>
+            </div>
+            <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'result.csv', '已复制 ADDCSV 链接')">复制</button>
+          </div>
+          <div id="urlAddCsv" class="url-box">--</div>
+        </div>
+      </div>
+
+      <div class="port-bar">
+        <span class="port-label">网页复制端口切换 (TLS):</span>
+        <button class="port-pill active" data-port="443" onclick="selectPort(443)">443</button>
+        <button class="port-pill" data-port="2053" onclick="selectPort(2053)">2053</button>
+        <button class="port-pill" data-port="2083" onclick="selectPort(2083)">2083</button>
+        <button class="port-pill" data-port="2087" onclick="selectPort(2087)">2087</button>
+        <button class="port-pill" data-port="2096" onclick="selectPort(2096)">2096</button>
+        <button class="port-pill" data-port="8443" onclick="selectPort(8443)">8443</button>
+        <span class="port-label" style="margin-left:8px">(非TLS):</span>
+        <button class="port-pill" data-port="80" onclick="selectPort(80)">80</button>
+        <button class="port-pill" data-port="8080" onclick="selectPort(8080)">8080</button>
+        <button class="port-pill" data-port="8880" onclick="selectPort(8880)">8880</button>
+        <button class="port-pill" data-port="2052" onclick="selectPort(2052)">2052</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">最新优选 IP 列表</div>
+        <span id="degradedNotice" style="font-size:0.78rem;color:var(--amber);display:none"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>IP 地址</th>
+              <th>数据中心</th>
+              <th>下载速度</th>
+              <th>平均延迟</th>
+              <th>丢包率</th>
+              <th>EdgeTunnel 节点预览</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="ipTableBody">
+            <tr><td colspan="8" class="empty-state">正在读取最新测速结果...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">近期测速历史趋势 (最近 12 小时)</div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#22c55e"></span>最快速度 (MB/s)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>最低延迟 (ms)</span>
+        </div>
+      </div>
+      <div id="chartContainer" class="chart-box">
+        <div class="empty-state">暂无足够历史数据</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentData = null;
+    let selectedPort = 443;
+    let rawBaseUrl = '';
+
+    function getBaseUrl() {
+      const url = window.location.href.split('?')[0].split('#')[0];
+      return url.endsWith('/') ? url : url.substring(0, url.lastIndexOf('/') + 1);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    async function copyText(text, msg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(msg || '已复制到剪贴板');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg || '已复制到剪贴板');
+      }
+    }
+
+    function buildEdgeLine(item, port) {
+      const p = port || selectedPort || item.port || 443;
+      const prefix = (currentData && currentData.remark_prefix) ? currentData.remark_prefix : 'CF';
+      const regionPart = item.colo && item.colo !== 'N/A'
+        ? (item.region && item.region !== item.colo ? `${item.colo}${item.region}` : item.colo)
+        : '优选';
+      const speedNum = Number(item.speed || 0);
+      const speedPart = speedNum > 0 ? `-${speedNum.toFixed(2)}MB/s` : '';
+      const latPart = item.latency ? `-${Math.round(Number(item.latency))}ms` : '';
+      const host = item.ip.includes(':') ? `[${item.ip}]` : item.ip;
+      return `${host}:${p}#${prefix}-${regionPart}${speedPart}${latPart}`;
+    }
+
+    function selectPort(port) {
+      selectedPort = port;
+      document.querySelectorAll('.port-pill').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.port) === port);
+      });
+      if (currentData) renderTable(currentData.latest || []);
+    }
+
+    function copyAllEdgeTunnel() {
+      if (!currentData || !currentData.latest || !currentData.latest.length) {
+        return showToast('暂无可复制的节点');
+      }
+      const lines = currentData.latest.map(item => buildEdgeLine(item, selectedPort)).join('\n');
+      copyText(lines, `已复制 ${currentData.latest.length} 条 EdgeTunnel 节点 (端口 ${selectedPort})`);
+    }
+
+    function copyAllPureIps() {
+      if (!currentData || !currentData.latest || !currentData.latest.length) {
+        return showToast('暂无可复制的 IP');
+      }
+      const lines = currentData.latest.map(item => item.ip).join('\n');
+      copyText(lines, `已复制 ${currentData.latest.length} 个纯 IP`);
+    }
+
+    function formatRelativeMinutes(isoStr) {
+      if (!isoStr) return { text: '未知', stale: true };
+      const diffMs = Date.now() - new Date(isoStr).getTime();
+      const mins = Math.max(0, Math.floor(diffMs / 60000));
+      if (mins < 1) return { text: '刚刚更新', stale: false };
+      if (mins < 60) return { text: `${mins} 分钟前更新`, stale: mins > 25 };
+      const hrs = (mins / 60).toFixed(1);
+      return { text: `${hrs} 小时前更新`, stale: true };
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('ipTableBody');
+      if (!list || !list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">本轮未测出可用 IP，等待下一轮测速</td></tr>';
+        return;
+      }
+      const maxSpeed = Math.max(...list.map(x => Number(x.speed || 0)), 1);
+      tbody.innerHTML = list.map((item, idx) => {
+        const rank = idx + 1;
+        const rankCls = rank <= 3 ? `rank-${rank}` : '';
+        const speed = Number(item.speed || 0);
+        const pct = Math.max(4, Math.min(100, Math.round((speed / maxSpeed) * 100)));
+        const coloLabel = item.colo && item.colo !== 'N/A'
+          ? (item.region && item.region !== item.colo ? `${item.colo} · ${item.region}` : item.colo)
+          : '未知';
+        const lossPct = (Number(item.loss || 0) * 100).toFixed(0) + '%';
+        const edgeLine = buildEdgeLine(item, selectedPort);
+        return `
+          <tr>
+            <td><span class="rank-badge ${rankCls}">${rank}</span></td>
+            <td class="mono" style="font-weight:600">${escapeHtml(item.ip)}</td>
+            <td><span class="colo-tag">${escapeHtml(coloLabel)}</span></td>
+            <td class="speed-cell">
+              <div style="font-weight:600;color:${speed > 0 ? 'var(--green)' : 'var(--text-muted)'}">${speed.toFixed(2)} MB/s</div>
+              <div class="speed-bar-bg"><div class="speed-bar-fill" style="width:${speed > 0 ? pct : 0}%"></div></div>
+            </td>
+            <td>${Number(item.latency || 0).toFixed(1)} ms</td>
+            <td style="color:${Number(item.loss || 0) > 0 ? 'var(--amber)' : 'var(--text-muted)'}">${lossPct}</td>
+            <td class="mono" style="font-size:0.77rem;color:#cbd5e1">${escapeHtml(edgeLine)}</td>
+            <td>
+              <button class="btn btn-sm" onclick="copyText('${escapeJs(item.ip)}', '已复制 IP: ${escapeJs(item.ip)}')">IP</button>
+              <button class="btn btn-primary btn-sm" onclick="copyText('${escapeJs(edgeLine)}', '已复制节点行')">节点</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderChart(history) {
+      const box = document.getElementById('chartContainer');
+      if (!history || history.length < 2) {
+        box.innerHTML = '<div class="empty-state">已记录 ' + (history ? history.length : 0) + ' 次测速，累积 2 次以上后自动绘制趋势曲线</div>';
+        return;
+      }
+      const w = box.clientWidth || 960;
+      const h = 210;
+      const padL = 44, padR = 44, padT = 18, padB = 30;
+      const plotW = Math.max(200, w - padL - padR);
+      const plotH = h - padT - padB;
+
+      const speeds = history.map(d => Number(d.best_speed || 0));
+      const lats = history.map(d => Number(d.best_latency || 0));
+      const maxS = Math.max(...speeds, 5) * 1.15;
+      const maxL = Math.max(...lats, 50) * 1.15;
+
+      const xAt = i => padL + (i / (history.length - 1)) * plotW;
+      const ySpeed = v => padT + plotH - (v / maxS) * plotH;
+      const yLat = v => padT + plotH - (v / maxL) * plotH;
+
+      const speedPts = history.map((d, i) => `${xAt(i).toFixed(1)},${ySpeed(Number(d.best_speed || 0)).toFixed(1)}`).join(' ');
+      const latPts = history.map((d, i) => `${xAt(i).toFixed(1)},${yLat(Number(d.best_latency || 0)).toFixed(1)}`).join(' ');
+      const speedArea = `${padL},${padT + plotH} ${speedPts} ${xAt(history.length - 1).toFixed(1)},${padT + plotH}`;
+
+      let gridHtml = '';
+      for (let k = 0; k <= 3; k++) {
+        const y = padT + (k / 3) * plotH;
+        const sVal = ((1 - k / 3) * maxS).toFixed(1);
+        const lVal = Math.round((1 - k / 3) * maxL);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3,3"/>`;
+        gridHtml += `<text x="${padL - 6}" y="${y + 4}" fill="#22c55e" font-size="10" text-anchor="end">${sVal}</text>`;
+        gridHtml += `<text x="${w - padR + 6}" y="${y + 4}" fill="#38bdf8" font-size="10" text-anchor="start">${lVal}</text>`;
+      }
+
+      const step = Math.max(1, Math.floor(history.length / 6));
+      let xLabels = '';
+      history.forEach((d, i) => {
+        if (i === 0 || i === history.length - 1 || i % step === 0) {
+          const timePart = (d.time_display || '').split(' ')[1] || '';
+          xLabels += `<text x="${xAt(i).toFixed(1)}" y="${h - 8}" fill="#94a3b8" font-size="10" text-anchor="middle">${escapeHtml(timePart.slice(0, 5))}</text>`;
+        }
+      });
+
+      const dotsHtml = history.map((d, i) => {
+        const sx = xAt(i).toFixed(1);
+        const sy = ySpeed(Number(d.best_speed || 0)).toFixed(1);
+        const tip = `${d.time_display} | 最快: ${Number(d.best_speed || 0).toFixed(2)} MB/s | 延迟: ${Number(d.best_latency || 0).toFixed(1)} ms | ${d.top_ip || ''} (${d.top_colo || 'N/A'})`;
+        return `<circle cx="${sx}" cy="${sy}" r="3" fill="#22c55e"><title>${escapeHtml(tip)}</title></circle>`;
+      }).join('');
+
+      box.innerHTML = `
+        <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}">
+          <defs>
+            <linearGradient id="speedGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22c55e" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#22c55e" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          <polygon points="${speedArea}" fill="url(#speedGrad)"/>
+          <polyline fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4,3" points="${latPts}"/>
+          <polyline fill="none" stroke="#22c55e" stroke-width="2.2" points="${speedPts}"/>
+          ${dotsHtml}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(s) {
+      return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    async function loadData(manual) {
+      try {
+        const base = getBaseUrl();
+        document.getElementById('urlAddApiPages').textContent = base + 'addressesapi.txt';
+        document.getElementById('urlAddCsv').textContent = base + 'result.csv';
+
+        const resp = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        currentData = data;
+
+        const owner = data.repo_owner || 'yyyyy114514';
+        const repo = data.repo_name || 'cfst-pages';
+        const branch = data.repo_branch || 'main';
+        rawBaseUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/`;
+        document.getElementById('urlAddApiRaw').textContent = rawBaseUrl + 'addressesapi.txt';
+
+        const list = data.latest || [];
+        const bestSpeedItem = list.reduce((a, b) => (Number(b.speed || 0) > Number(a.speed || 0) ? b : a), list[0] || null);
+        const bestLatItem = list.reduce((a, b) => (Number(b.latency || 9999) < Number(a.latency || 9999) ? b : a), list[0] || null);
+
+        document.getElementById('statBestSpeed').textContent = bestSpeedItem ? `${Number(bestSpeedItem.speed).toFixed(2)} MB/s` : '-- MB/s';
+        document.getElementById('statBestIp').textContent = bestSpeedItem ? `${bestSpeedItem.ip} (${bestSpeedItem.colo || 'N/A'})` : '--';
+        document.getElementById('statBestLatency').textContent = bestLatItem ? `${Number(bestLatItem.latency).toFixed(1)} ms` : '-- ms';
+        document.getElementById('statBestColo').textContent = bestLatItem
+          ? `地区: ${bestLatItem.colo || 'N/A'}${bestLatItem.region ? ' · ' + bestLatItem.region : ''}`
+          : '地区: --';
+        document.getElementById('statCount').textContent = `${list.length} 个`;
+        document.getElementById('statParams').textContent = `测速端口: ${data.port || 443} · 周期: 10 分钟`;
+        document.getElementById('statUpdatedAt').textContent = data.updated_at_display || '--';
+
+        const rel = formatRelativeMinutes(data.updated_at_iso);
+        const badge = document.getElementById('liveBadge');
+        badge.classList.toggle('stale', rel.stale);
+        document.getElementById('liveText').textContent = rel.text;
+
+        const degEl = document.getElementById('degradedNotice');
+        if (data.download_degraded) {
+          degEl.style.display = 'inline';
+          degEl.textContent = '提示：本轮默认下载测速源响应为 0 MB/s，已自动按 HTTPS 握手验证 + 最低延迟排序兜底';
+        } else {
+          degEl.style.display = 'none';
+        }
+
+        renderTable(list);
+        renderChart(data.history || []);
+        if (manual) showToast('数据已刷新');
+      } catch (err) {
+        document.getElementById('liveText').textContent = '等待首次数据';
+        if (manual) showToast('暂未获取到 data.json: ' + err.message);
+      }
+    }
+
+    loadData(false);
+    setInterval(() => loadData(false), 60000);
+    window.addEventListener('resize', () => {
+      if (currentData && currentData.history) renderChart(currentData.history);
+    });
+  </script>
+</body>
+</html>
