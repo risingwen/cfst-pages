@@ -364,7 +364,7 @@
 
         <div class="api-item">
           <div class="api-item-top">
-            <div><span class="api-tag">极速精选 ≥5MB/s ADDAPI</span></div>
+            <div><span class="api-tag">极速精选 ≥10MB/s ADDAPI</span></div>
             <button class="btn btn-sm" onclick="copyText(getBaseUrl() + 'addressesapi_fast.txt', '已复制极速精选 ADDAPI 链接')">复制</button>
           </div>
           <div id="urlFast" class="url-box">--</div>
@@ -768,7 +768,7 @@
           ? `地区: ${bestLatItem.region ? bestLatItem.region + ' ' : ''}${bestLatItem.colo || 'N/A'}`
           : '地区: --';
         document.getElementById('statCount').textContent = `${list.length} 个 / ${uniqueRegions.length} 地区`;
-        document.getElementById('statStackBreakdown').textContent = `100% 真测速 · IPv4: ${v4Count} · IPv6: ${v6Count} · ≥5MB/s: ${speedCount}`;
+        document.getElementById('statStackBreakdown').textContent = `0丢包 · ≥3MB/s · IPv4: ${v4Count} · IPv6: ${v6Count} · ≥${data.elite_speed_mbps || 10}MB/s: ${speedCount}`;
         document.getElementById('statUpdatedAt').textContent = data.updated_at_display || '--';
         document.getElementById('statParams').textContent = `覆盖: ${uniqueRegions.join(' · ') || '--'}`;
 
