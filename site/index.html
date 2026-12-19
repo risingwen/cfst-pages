@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>线路观测 · EdgeTunnel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap bar"><strong><i></i>EdgeTunnel</strong><a href="https://github.com/risingwen/cfst-pages">GitHub ↗</a></div></header>
+  <main class="wrap">
+    <div class="bar hero">
+      <div><h1>线路观测</h1><p id="updated" role="status">正在读取 CFST 数据…</p></div>
+      <button id="refresh">刷新数据</button>
+    </div>
+    <section class="device">
+      <div class="bar"><h2>当前设备</h2><button id="test">测试当前网络</button></div>
+      <div class="checks" id="checks"></div>
+      <p id="note">通过浏览器当前网络测试响应时间，结果仅保存在本浏览器。跨域请求仅记录能否收到响应。</p>
+    </section>
+    <div class="bar lead"><h2>CFST 公开测速</h2><a href="https://yyyyy114514.github.io/cfst-pages/">上游数据 ↗</a></div>
+    <div class="charts">
+      <article>最低延迟<div id="latency">—</div><canvas id="pingChart" aria-label="历史最低延迟趋势"></canvas></article>
+      <article>最高下载速度<div id="speed">—</div><canvas id="speedChart" aria-label="历史最高下载速度趋势"></canvas></article>
+    </div>
+    <p id="range"></p>
+    <section class="list">
+      <div class="bar"><h2>IPv4 入口 <span id="count"></span></h2>
+        <div class="actions"><a href="edge.txt">查看列表</a><button id="copy">复制 ADDAPI</button></div>
+      </div>
+      <div class="filters">
+        <select id="kind" aria-label="入口类型"><option value="all">全部入口</option><option value="fixed">固定入口</option><option value="live">动态优选</option></select>
+        <input type="search" id="search" placeholder="搜索地区、机房或 IP" aria-label="搜索入口">
+        <select id="sort" aria-label="排序"><option value="default">固定优先</option><option value="latency">低延迟优先</option><option value="speed">下载速度优先</option></select>
+      </div>
+      <p>机房和测速数据来自上游。固定入口在本轮缺少数据时显示「—」，出口地区以连接后的实际结果为准。</p>
+      <div class="scroll"><table><thead><tr><th>地区 / 机房</th><th>地址</th><th>延迟</th><th>下载</th><th>样本时间</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p id="empty" hidden>没有匹配的入口</p>
+    </section>
+    <footer>数据约每 20 分钟同步一次 · 端口 443 · TLS</footer>
+  </main>
+</body>
+</html>
