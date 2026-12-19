@@ -83,8 +83,15 @@ def main():
         ],
     }
     (OUTPUT / "status.json").write_text(json.dumps(output, ensure_ascii=False), "utf-8")
+    # This EdgeTunnel deployment only returns eight entries when a source is present.
+    # Keep all seven requested addresses and use the remaining slot for a live pick.
+    favorite = next((row for row in entries[len(FIXED):]
+                     if row["colo"] in {"NRT", "KIX", "ICN", "IST", "LAX", "SJC", "SEA", "IAD"}), None)
+    shortlist = entries[:len(FIXED)]
+    if favorite:
+        shortlist.append(favorite)
     (OUTPUT / "edge.txt").write_text(
-        "".join(f"{row['ip']}:443#{row['name']}\n" for row in entries), "utf-8")
+        "".join(f"{row['ip']}:443#{row['name']}\n" for row in shortlist), "utf-8")
     print(f"{len(FIXED)} fixed + {len(candidates)} live IPv4 entries")
 
 
