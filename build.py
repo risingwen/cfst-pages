@@ -67,7 +67,7 @@ def main():
     entries = []
     for ip, name, colo in FIXED:
         row = measured.pop(ip, dict(ip=ip, colo=colo, region=name.split("-")[0]))
-        entries.append(dict(row, name=name, fixed=True))
+        entries.append(dict(row, name="CF-" + name, fixed=True))
     candidates = sorted(measured.values(), key=lambda r: (r["loss"], r["latency"], -r["speed"]))
     for row in candidates:
         entries.append(dict(row, name=f"CF-{row['colo']}-{row['ip']}", fixed=False))
