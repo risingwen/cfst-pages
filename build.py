@@ -90,8 +90,11 @@ def main():
     shortlist = entries[:len(FIXED)]
     if favorite:
         shortlist.append(favorite)
-    (OUTPUT / "edge.txt").write_text(
-        "".join(f"{row['ip']}:443#CF-{row['colo']}-{row['ip']}\n" for row in shortlist), "ascii")
+    lines = []
+    for row in shortlist:
+        label = "TR" if row["colo"] == "IST" else row["colo"]
+        lines.append(f"{row['ip']}:443#CF-{label}-{row['ip']}")
+    (OUTPUT / "edge.txt").write_text("\n".join(lines) + "\n", "ascii")
     print(f"{len(FIXED)} fixed + {len(candidates)} live IPv4 entries")
 
 
