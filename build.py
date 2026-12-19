@@ -4,6 +4,7 @@ import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 from urllib.request import urlopen
 
 BASE = "https://yyyyy114514.github.io/cfst-pages/"
@@ -83,18 +84,21 @@ def main():
         ],
     }
     (OUTPUT / "status.json").write_text(json.dumps(output, ensure_ascii=False), "utf-8")
-    # This EdgeTunnel deployment only returns eight entries when a source is present.
-    # Keep all seven requested addresses and use the remaining slot for a live pick.
+    # Keep a compact set of fixed addresses plus the best current regional pick.
     favorite = next((row for row in entries[len(FIXED):]
                      if row["colo"] in {"NRT", "KIX", "ICN", "IST", "LAX", "SJC", "SEA", "IAD"}), None)
     shortlist = entries[:len(FIXED)]
     if favorite:
         shortlist.append(favorite)
-    lines = []
-    for row in shortlist:
-        label = "TR" if row["colo"] == "IST" else row["colo"]
-        lines.append(f"{row['ip']}:443#CF-{label}-{row['ip']}")
+    # The private EdgeTunnel instance substitutes its own host and ID on delivery.
+    # These public placeholders match the EdgeTunnel generator convention.
+    template = ("vless://00000000-0000-4000-8000-000000000000@{}:443"
+                "?security=tls&type=ws&host=example.com&fp=chrome&sni=example.com"
+                "&path=%2F&encryption=none#{}")
+    lines = [template.format(row["ip"], quote(row["name"])) for row in shortlist]
     (OUTPUT / "edge.txt").write_text("\n".join(lines) + "\n", "ascii")
+    addresses = [f"{row['ip']}:443#{row['name']}" for row in shortlist]
+    (OUTPUT / "addressesapi_v4.txt").write_text("\n".join(addresses) + "\n", "utf-8")
     print(f"{len(FIXED)} fixed + {len(candidates)} live IPv4 entries")
 
 
