@@ -67,7 +67,7 @@ def main():
     entries = []
     for ip, name, colo in FIXED:
         row = measured.pop(ip, dict(ip=ip, colo=colo, region=name.split("-")[0]))
-        entries.append(dict(row, name="CF-" + name, fixed=True))
+        entries.append(dict(row, name=name, fixed=True))
     candidates = sorted(measured.values(), key=lambda r: (r["loss"], r["latency"], -r["speed"]))
     for row in candidates:
         entries.append(dict(row, name=f"CF-{row['colo']}-{row['ip']}", fixed=False))
@@ -91,7 +91,7 @@ def main():
     if favorite:
         shortlist.append(favorite)
     (OUTPUT / "edge.txt").write_text(
-        "".join(f"{row['ip']}:443#{row['name']}\n" for row in shortlist), "utf-8")
+        "".join(f"{row['ip']}:443#CF-{row['colo']}-{row['ip']}\n" for row in shortlist), "ascii")
     print(f"{len(FIXED)} fixed + {len(candidates)} live IPv4 entries")
 
 
