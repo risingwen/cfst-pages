@@ -1,49 +1,49 @@
 {
-  "updated": "2026-12-19T11:36:04+00:00",
+  "updated": "2026-12-19T12:36:30+00:00",
   "nodes": {
     "lax": {
-      "at": "2026-12-19T11:34:54+00:00",
+      "at": "2026-12-19T12:34:56+00:00",
       "google": {
-        "cold": 1016,
-        "ms": 188,
-        "downloadError": "timeout"
+        "cold": 1067,
+        "ms": 198,
+        "speed": 1.21,
+        "bytes": 1048576
       },
       "codex": {
-        "cold": 1172,
-        "ms": 236,
-        "speed": 1.03,
-        "bytes": 779761
+        "cold": 1245,
+        "ms": 279,
+        "downloadError": "timeout"
       },
       "youtube": {
-        "cold": 1063,
-        "ms": 197,
-        "speed": 1.271,
+        "cold": 1037,
+        "ms": 189,
+        "speed": 1.183,
         "bytes": 1048576
       }
     },
     "nrt1": {
-      "at": "2026-12-19T11:35:01+00:00",
+      "at": "2026-12-19T12:35:02+00:00",
       "google": {
-        "cold": 600,
-        "ms": 60,
-        "speed": 3.154,
+        "cold": 599,
+        "ms": 104,
+        "speed": 3.109,
         "bytes": 1048576
       },
       "codex": {
-        "cold": 3356,
-        "ms": 505,
-        "speed": 1.039,
+        "cold": 3276,
+        "ms": 405,
+        "speed": 2.337,
         "bytes": 779761
       },
       "youtube": {
-        "cold": 834,
-        "ms": 108,
-        "speed": 1.333,
+        "cold": 486,
+        "ms": 88,
+        "speed": 2.538,
         "bytes": 1048576
       }
     },
     "icn": {
-      "at": "2026-12-19T11:35:16+00:00",
+      "at": "2026-12-19T12:35:17+00:00",
       "google": {
         "error": "timeout",
         "downloadError": "timeout"
@@ -58,127 +58,123 @@
       }
     },
     "ist1": {
-      "at": "2026-12-19T11:35:28+00:00",
+      "at": "2026-12-19T12:35:28+00:00",
       "google": {
-        "cold": 1629,
-        "ms": 300,
-        "downloadError": "timeout"
+        "cold": 1515,
+        "ms": 281,
+        "speed": 0.71,
+        "bytes": 1048576
       },
       "codex": {
-        "cold": 2475,
-        "ms": 512,
+        "cold": 2403,
+        "ms": 455,
         "speed": 0.602,
         "bytes": 779761
       },
       "youtube": {
-        "cold": 1607,
-        "ms": 282,
-        "speed": 0.644,
+        "cold": 1720,
+        "ms": 290,
+        "speed": 0.651,
         "bytes": 1048576
       }
     },
     "ist2": {
-      "at": "2026-12-19T11:35:39+00:00",
+      "at": "2026-12-19T12:35:43+00:00",
       "google": {
-        "cold": 1550,
-        "ms": 284,
-        "speed": 0.695,
-        "bytes": 1048576
+        "cold": 1659,
+        "ms": 340,
+        "downloadError": "timeout"
       },
       "codex": {
-        "cold": 2504,
-        "ms": 514,
-        "speed": 0.457,
-        "bytes": 779761
+        "cold": 2510,
+        "ms": 563,
+        "downloadError": "timeout"
       },
       "youtube": {
-        "cold": 1519,
-        "ms": 273,
-        "speed": 0.585,
-        "bytes": 1048576
+        "cold": 1585,
+        "ms": 282,
+        "downloadError": "timeout"
       }
     },
     "ist3": {
-      "at": "2026-12-19T11:35:49+00:00",
+      "at": "2026-12-19T12:36:11+00:00",
       "google": {
-        "cold": 1660,
-        "ms": 303,
-        "speed": 0.723,
+        "cold": 1661,
+        "ms": 298,
+        "speed": 0.787,
         "bytes": 1048576
       },
       "codex": {
-        "cold": 2585,
-        "ms": 534,
-        "speed": 0.601,
-        "bytes": 779761
+        "cold": 2555,
+        "ms": 511,
+        "downloadError": "timeout"
       },
       "youtube": {
-        "cold": 1566,
-        "ms": 280,
-        "speed": 0.679,
-        "bytes": 1048576
+        "cold": 1425,
+        "ms": 256,
+        "downloadError": "timeout"
       }
     },
     "nrt2": {
-      "at": "2026-12-19T11:35:53+00:00",
+      "at": "2026-12-19T12:36:16+00:00",
       "google": {
-        "cold": 444,
-        "ms": 79,
-        "speed": 2.41,
+        "cold": 474,
+        "ms": 78,
+        "speed": 2.459,
         "bytes": 1048576
       },
       "codex": {
-        "cold": 2730,
-        "ms": 184,
-        "speed": 2.242,
+        "cold": 3779,
+        "ms": 226,
+        "speed": 2.619,
         "bytes": 779761
       },
       "youtube": {
-        "cold": 450,
-        "ms": 76,
-        "speed": 2.486,
+        "cold": 480,
+        "ms": 78,
+        "speed": 2.358,
         "bytes": 1048576
       }
     },
     "dynamic": {
-      "at": "2026-12-19T11:35:58+00:00",
+      "at": "2026-12-19T12:36:23+00:00",
       "google": {
-        "cold": 398,
-        "ms": 58,
-        "speed": 3.239,
+        "cold": 352,
+        "ms": 59,
+        "speed": 4.036,
         "bytes": 1048576
       },
       "codex": {
-        "cold": 2753,
-        "ms": 205,
-        "speed": 2.993,
+        "cold": 2762,
+        "ms": 170,
+        "speed": 3.105,
         "bytes": 779761
       },
       "youtube": {
-        "cold": 405,
-        "ms": 58,
-        "speed": 2.307,
+        "cold": 391,
+        "ms": 49,
+        "speed": 0.344,
         "bytes": 1048576
       }
     },
     "pages": {
-      "at": "2026-12-19T11:36:04+00:00",
+      "at": "2026-12-19T12:36:30+00:00",
       "google": {
-        "cold": 988,
-        "ms": 209,
-        "speed": 1.221,
+        "cold": 1019,
+        "ms": 186,
+        "speed": 0.423,
         "bytes": 1048576
       },
       "codex": {
-        "cold": 1130,
-        "ms": 261,
-        "speed": 1.036,
+        "cold": 1085,
+        "ms": 287,
+        "speed": 0.613,
         "bytes": 779761
       },
       "youtube": {
-        "cold": 1019,
-        "ms": 185,
-        "speed": 1.29,
+        "cold": 992,
+        "ms": 178,
+        "speed": 1.31,
         "bytes": 1048576
       }
     }
