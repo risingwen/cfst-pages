@@ -84,6 +84,15 @@ def main():
         ],
     }
     (OUTPUT / "status.json").write_text(json.dumps(output, ensure_ascii=False), "utf-8")
+    # Same-origin fallback for browsers without access to raw.githubusercontent.com.
+    try:
+        url = "https://raw.githubusercontent.com/risingwen/cfst-pages/measurements/latest.json"
+        with urlopen(url, timeout=8) as response:
+            snapshot = json.loads(response.read(64000))
+        if isinstance(snapshot.get("nodes"), dict) and snapshot.get("updated"):
+            (OUTPUT / "measurements.json").write_text(json.dumps(snapshot), "utf-8")
+    except (OSError, ValueError, AttributeError):
+        print("Optional measurements snapshot unavailable")
     # Keep a compact set of fixed addresses plus the best current regional pick.
     favorite = next((row for row in entries[len(FIXED):]
                      if row["colo"] in {"NRT", "KIX", "ICN", "IST", "LAX", "SJC", "SEA", "IAD"}), None)

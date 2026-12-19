@@ -42,7 +42,34 @@ td:nth-child(2) { font: 14px ui-monospace,Consolas,monospace }
 tr:hover { background: #f3fafa }
 small { color: var(--teal); margin-left: 8px }
 footer { padding: 24px 0 40px; text-align: center }
+#local { margin-bottom: 20px; scroll-margin-top: 14px }
+#updated { margin: -6px 0 14px }
+#fresh { margin-left: 6px; font-size: 12px; font-weight: 600; vertical-align: middle; border-radius: 12px }
+#fresh.ok, #results .best { color: #00604f; background: #def7ec }
+#fresh.ok, #fresh.old { padding: 4px 9px }
+#fresh.old, #results .problem { color: #92410b; background: #fff5e9 }
+#results { font-size: 15px }
+#results th, #results td { padding: 9px 13px }
+#results thead tr:first-child th:not(:first-child) { text-align: center; border-left: 1px solid #dce6e9; color: var(--ink); font-size: 15px }
+#results thead tr:last-child th { text-align: right; font-size: 12px; font-weight: 500; padding-block: 6px }
+#results thead tr:last-child th:nth-child(odd), #results td:nth-child(even) { border-left: 1px solid #dce6e9 }
+#results tbody th { color: var(--ink); font-size: 14px; font-weight: 500; background: white }
+#results tr:hover th { background: #f3fafa }
+#results td { font: inherit; text-align: right; width: 13% }
+#results td:nth-child(odd) { color: var(--muted) }
+#results td.best { color: #00604f; font-weight: 700 }
+#results td.problem { font-size: 13px }
+#results small { display: block; margin: 0; font-size: 11px; color: var(--muted) }
+#coverage { margin: 12px 0 5px; font-size: 13px }
+summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--teal) }
+details p { margin-top: 8px }
+td.gap { font: 13px/1.6 system-ui,sans-serif; color: var(--muted) }
 @media (max-width:650px) {
+  #results th, #results td { padding: 8px; font-size: 13px }
+  #results tbody th, #results th[rowspan] { position: sticky; left: 0; box-shadow: 1px 0 #dae3e4; font-size: 12px }
+  #results tbody th { white-space: normal; min-width: 98px; max-width: 110px }
+  #local .actions { gap: 6px; width: 100% }
+  #local select { flex: auto; font-size: 12px; padding: 8px 4px }
   section,article { padding: 16px }
   .charts { grid-template-columns: 1fr; gap: 12px }
   .checks { gap: 8px; font-size: 13px }

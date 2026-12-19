@@ -62,6 +62,16 @@ function table() {
     title.textContent = (row.fixed ? row.name : row.region) + ' · ' + row.colo;
     if (row.fixed) title.appendChild(document.createElement('small')).textContent = '固定';
     tr.insertCell().textContent = row.ip;
+    if (row.latency == null && row.speed == null) {
+      const gap = tr.insertCell();
+      gap.colSpan = 3;
+      gap.className = 'gap';
+      gap.textContent = '上游本轮未采样 · ';
+      const link = gap.appendChild(document.createElement('a'));
+      link.href = '#local';
+      link.textContent = '查看本机实测 ↑';
+      continue;
+    }
     tr.insertCell().textContent = row.latency == null ? '—' : row.latency + ' ms';
     tr.insertCell().textContent = row.speed == null ? '—' : row.speed + ' MB/s';
     tr.insertCell().textContent = row.age == null ? '—' : new Date(Date.parse(current.updated) - row.age * 60000).toLocaleTimeString('zh-CN');
@@ -70,8 +80,9 @@ function table() {
 
 async function update() {
   byId('refresh').disabled = true;
+  const samples = loadMeasurements();
   try {
-    const response = await fetch('status.json?t=' + Date.now(), {cache: 'no-store'});
+    const response = await fetch('status.json?t=' + Date.now(), {cache: 'no-store', signal: AbortSignal.timeout(15000)});
     if (!response.ok) throw Error('snapshot');
     current = await response.json();
     const stats = current.nodes.filter(x => x.latency != null);
@@ -86,6 +97,7 @@ async function update() {
   } catch {
     byId('updated').textContent = current ? '刷新失败，显示上次数据，采样于 ' + formatTime(current.updated) : '暂时无法读取数据，请稍后刷新';
   } finally {
+    await samples;
     byId('refresh').disabled = false;
   }
 }
@@ -136,6 +148,7 @@ byId('copy').onclick = async () => {
   } catch { window.prompt('复制优选源地址', url); }
 };
 byId('refresh').onclick = update;
+for (const key of ['phase','rank']) byId(key).onchange = renderMeasurements;
 for (const key of ['sort','search','kind']) byId(key).oninput = table;
 window.addEventListener('resize', charts);
 showTests();

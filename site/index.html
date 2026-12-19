@@ -5,22 +5,49 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>线路观测 · EdgeTunnel</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="measurements.js?v=2" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <header><div class="wrap bar"><strong><i></i>EdgeTunnel</strong><a href="https://github.com/risingwen/cfst-pages">GitHub ↗</a></div></header>
   <main class="wrap">
     <div class="bar hero">
-      <div><h1>线路观测</h1><p id="updated" role="status">正在读取 CFST 数据…</p></div>
+      <div><h1>线路观测</h1><p>看板每 5 分钟刷新 · 刷新只读取结果，不会发起测速</p></div>
       <button id="refresh">刷新数据</button>
     </div>
+    <section id="local">
+      <div class="bar">
+        <div><h2>本机节点实测 <span id="fresh"></span></h2>
+          <p id="sample" role="status">正在读取本机最近一轮结果…</p></div>
+        <div class="actions">
+          <select id="phase" aria-label="延迟测量方式"><option value="ms">第二次请求</option><option value="cold">首次连接</option></select>
+          <select id="rank" aria-label="本机节点排序"><option value="all">三站平均延迟 ↑</option><option value="google">Google 延迟 ↑</option><option value="codex">Codex 延迟 ↑</option><option value="youtube">YouTube 延迟 ↑</option><option value="speed">三站平均下载 ↓</option></select>
+        </div>
+      </div>
+      <div class="scroll" tabindex="0" aria-label="本机线路测试详情，可横向滚动">
+        <table id="results" hidden>
+          <thead>
+            <tr><th rowspan="2" scope="col">订阅节点</th><th colspan="2" scope="colgroup">Google</th><th colspan="2" scope="colgroup">Codex</th><th colspan="2" scope="colgroup">YouTube</th></tr>
+            <tr><th>延迟 ms</th><th>下载 MB/s</th><th>延迟 ms</th><th>下载 MB/s</th><th>延迟 ms</th><th>下载 MB/s</th></tr>
+          </thead>
+          <tbody id="samples"></tbody>
+        </table>
+      </div>
+      <p id="coverage"></p>
+      <details><summary>如何解读延迟和下载速度</summary>
+        <p>每小时由采集电脑通过各自的 EdgeTunnel 节点独立测试。节点名指入口，实际出口地区可能不同。首次连接含建连与握手，第二次请求使用同一会话。默认优先显示三站延迟齐全、平均延迟低的节点，同分时优先下载快的节点。绿色标出每列最佳值。</p>
+        <p>Google 和 YouTube 请求轻量响应接口。Codex 测未登录的模型列表接口，收到预期的身份验证响应也计时，无法据此确认能否登录或生成代码。</p>
+        <p>下载依次取 Google 官方文件、Codex 页面脚本和 YouTube 播放器脚本，每项最多 1 MiB，从收到响应头后计时。小文件速率受网络波动影响，和持续带宽、视频播放速度有差异。电脑休眠或断网时保留上一次结果。</p>
+      </details>
+    </section>
     <section class="device">
-      <div class="bar"><h2>当前设备</h2><button id="test">测试当前网络</button></div>
+      <div class="bar"><h2>当前浏览器</h2><button id="test">测试当前网络</button></div>
       <div class="checks" id="checks"></div>
       <p id="note">通过浏览器当前网络测试响应时间，结果仅保存在本浏览器。跨域请求仅记录能否收到响应。</p>
     </section>
     <div class="bar lead"><h2>CFST 公开测速</h2><a href="https://yyyyy114514.github.io/cfst-pages/">上游数据 ↗</a></div>
+    <p id="updated" role="status">正在读取 CFST 数据…</p>
     <div class="charts">
       <article>最低延迟<div id="latency">—</div><canvas id="pingChart" aria-label="历史最低延迟趋势"></canvas></article>
       <article>最高下载速度<div id="speed">—</div><canvas id="speedChart" aria-label="历史最高下载速度趋势"></canvas></article>
@@ -35,11 +62,11 @@
         <input type="search" id="search" placeholder="搜索地区、机房或 IP" aria-label="搜索入口">
         <select id="sort" aria-label="排序"><option value="default">固定优先</option><option value="latency">低延迟优先</option><option value="speed">下载速度优先</option></select>
       </div>
-      <p>机房和测速数据来自上游。固定入口在本轮缺少数据时显示「—」，出口地区以连接后的实际结果为准。</p>
+      <p>本表只显示上游当轮样本。上游未采样不代表节点失效，实际表现请查看<a href="#local">本机节点实测</a>。入口地区不代表最终出口。</p>
       <div class="scroll"><table><thead><tr><th>地区 / 机房</th><th>地址</th><th>延迟</th><th>下载</th><th>样本时间</th></tr></thead><tbody id="rows"></tbody></table></div>
       <p id="empty" hidden>没有匹配的入口</p>
     </section>
-    <footer>数据约每 20 分钟同步一次 · 端口 443 · TLS</footer>
+    <footer>看板每 5 分钟刷新 · 本机每小时测速 · 上游计划每 20 分钟同步 · 端口 443 · TLS</footer>
   </main>
 </body>
 </html>
